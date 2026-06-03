@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beshoy Safwat — Penetration Tester</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #00ff41;
+    --green-dim: #00c832;
+    --green-dark: #003b0f;
+    --bg: #0a0a0a;
+    --bg2: #0f0f0f;
+    --bg3: #141414;
+    --border: rgba(0,255,65,0.2);
+    --border-bright: rgba(0,255,65,0.5);
+    --text: #c8ffd4;
+    --text-dim: #5a8a62;
+    --red: #ff3c3c;
+    --amber: #ffb800;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Share Tech Mono', monospace;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.08) 2px,
+      rgba(0,0,0,0.08) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image:
+      linear-gradient(rgba(0,255,65,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,65,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 2rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  nav {
+    position: sticky;
+    top: 0;
+    background: rgba(10,10,10,0.95);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    z-index: 100;
+    padding: 1rem 0;
+  }
+
+  nav .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .nav-logo {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 1rem;
+    color: var(--green);
+    letter-spacing: 0.15em;
+  }
+
+  .nav-logo span { color: var(--text-dim); }
+
+  nav ul {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  nav a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    transition: color 0.2s;
+  }
+
+  nav a:hover { color: var(--green); }
+
+  .hero {
+    min-height: 90vh;
+    display: flex;
+    align-items: center;
+    padding: 4rem 0;
+  }
+
+  .hero-inner {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4rem;
+    align-items: center;
+    width: 100%;
+  }
+
+  .terminal-badge {
+    display: inline-block;
+    background: var(--green-dark);
+    border: 1px solid var(--border-bright);
+    color: var(--green);
+    font-size: 0.75rem;
+    padding: 0.3rem 0.8rem;
+    margin-bottom: 1.5rem;
+    letter-spacing: 0.15em;
+  }
+
+  .terminal-badge::before { content: '> '; color: var(--text-dim); }
+
+  h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    line-height: 1.05;
+    color: #fff;
+    margin-bottom: 0.3rem;
+  }
+
+  h1 .accent { color: var(--green); }
+
+  .subtitle {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    letter-spacing: 0.2em;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-desc {
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    line-height: 1.8;
+    max-width: 480px;
+    margin-bottom: 2.5rem;
+  }
+
+  .btn-group { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+  .btn {
+    display: inline-block;
+    padding: 0.7rem 1.5rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-decoration: none;
+    border: 1px solid;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-primary {
+    background: var(--green);
+    color: #000;
+    border-color: var(--green);
+    font-weight: bold;
+  }
+
+  .btn-primary:hover { background: var(--green-dim); border-color: var(--green-dim); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--green);
+    border-color: var(--border-bright);
+  }
+
+  .btn-outline:hover { background: rgba(0,255,65,0.07); }
+
+  .profile-wrap {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    flex-shrink: 0;
+  }
+
+  .profile-frame {
+    width: 220px;
+    height: 220px;
+    border: 2px solid var(--green);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .profile-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    filter: grayscale(20%) contrast(1.1);
+  }
+
+  .profile-frame::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(180deg, transparent 60%, rgba(0,255,65,0.15) 100%);
+    z-index: 1;
+  }
+
+  .profile-corner {
+    position: absolute;
+    width: 16px; height: 16px;
+    border-color: var(--green);
+    border-style: solid;
+  }
+
+  .tl { top: -6px; left: -6px; border-width: 2px 0 0 2px; }
+  .tr { top: -6px; right: -6px; border-width: 2px 2px 0 0; }
+  .bl { bottom: -6px; left: -6px; border-width: 0 0 2px 2px; }
+  .br { bottom: -6px; right: -6px; border-width: 0 2px 2px 0; }
+
+  .scan-line {
+    position: absolute;
+    width: 100%;
+    height: 2px;
+    background: rgba(0,255,65,0.4);
+    animation: scan 3s linear infinite;
+    z-index: 2;
+  }
+
+  @keyframes scan {
+    0% { top: 0; }
+    100% { top: 100%; }
+  }
+
+  .status-chips {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .chip {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+  }
+
+  .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  .dot.amber { background: var(--amber); }
+  .dot.red { background: var(--red); animation-delay: 0.7s; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  section { padding: 5rem 0; border-top: 1px solid var(--border); }
+
+  .section-label {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    letter-spacing: 0.25em;
+    margin-bottom: 0.5rem;
+  }
+
+  .section-label::before { content: '// '; color: var(--green); }
+
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 3rem;
+  }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .skill-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .skill-card:hover {
+    border-color: var(--border-bright);
+    background: rgba(0,255,65,0.03);
+  }
+
+  .skill-card-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    color: var(--green);
+    letter-spacing: 0.15em;
+    margin-bottom: 1rem;
+  }
+
+  .skill-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.6rem;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+  }
+
+  .skill-bar {
+    width: 80px;
+    height: 3px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .skill-fill {
+    height: 100%;
+    background: var(--green);
+  }
+
+  .timeline { position: relative; padding-left: 1.5rem; }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 1px;
+    background: var(--border);
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 3rem;
+    padding-left: 1.5rem;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -1.95rem;
+    top: 0.4rem;
+    width: 8px; height: 8px;
+    border: 1px solid var(--green);
+    background: var(--bg);
+    transform: rotate(45deg);
+  }
+
+  .timeline-item:first-child::before { background: var(--green); }
+
+  .tl-date {
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    letter-spacing: 0.12em;
+    margin-bottom: 0.3rem;
+  }
+
+  .tl-role {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    color: #fff;
+    margin-bottom: 0.2rem;
+  }
+
+  .tl-org {
+    font-size: 0.78rem;
+    color: var(--green);
+    margin-bottom: 0.8rem;
+  }
+
+  .tl-desc {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    line-height: 1.8;
+    list-style: none;
+  }
+
+  .tl-desc li { margin-bottom: 0.3rem; padding-left: 1rem; position: relative; }
+  .tl-desc li::before { content: '>'; position: absolute; left: 0; color: var(--green); }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .project-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .project-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--green);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s;
+  }
+
+  .project-card:hover::before { transform: scaleX(1); }
+  .project-card:hover { border-color: var(--border-bright); }
+
+  .project-num {
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    letter-spacing: 0.15em;
+    margin-bottom: 0.8rem;
+  }
+
+  .project-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.85rem;
+    color: #fff;
+    margin-bottom: 0.8rem;
+  }
+
+  .project-desc {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    line-height: 1.7;
+    margin-bottom: 1rem;
+  }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+  .tag {
+    font-size: 0.65rem;
+    padding: 0.2rem 0.5rem;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .contact-info { display: flex; flex-direction: column; gap: 1rem; }
+
+  .contact-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    text-decoration: none;
+    padding: 0.8rem;
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+
+  .contact-item:hover { border-color: var(--border-bright); color: var(--green); }
+
+  .contact-icon {
+    width: 32px; height: 32px;
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem;
+    color: var(--green);
+    flex-shrink: 0;
+  }
+
+  .terminal-box {
+    background: #000;
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    font-size: 0.78rem;
+    line-height: 1.8;
+    color: var(--green);
+  }
+
+  .t-line { color: var(--text-dim); }
+  .t-line .cmd { color: var(--green); }
+  .t-line .out { color: #fff; }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem 0;
+    text-align: center;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+  }
+
+  footer span { color: var(--green); }
+
+  .blink {
+    animation: blink 1s step-end infinite;
+    color: var(--green);
+  }
+
+  @keyframes blink { 50% { opacity: 0; } }
+
+  @media (max-width: 640px) {
+    .hero-inner { grid-template-columns: 1fr; }
+    .profile-wrap { display: none; }
+    .contact-grid { grid-template-columns: 1fr; }
+    nav ul { gap: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <div class="nav-logo">BSG<span>.sec</span></div>
+    <ul>
+      <li><a href="#about">about</a></li>
+      <li><a href="#skills">skills</a></li>
+      <li><a href="#experience">exp</a></li>
+      <li><a href="#projects">projects</a></li>
+      <li><a href="#contact">contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="about">
+  <div class="container">
+    <div class="hero-inner">
+      <div>
+        <div class="terminal-badge">status: actively seeking roles</div>
+        <h1>Beshoy<br><span class="accent">Safwat</span></h1>
+        <p class="subtitle">// penetration tester</p>
+        <p class="hero-desc">
+          Aspiring ethical hacker with hands-on experience in web and network penetration testing, vulnerability assessment, and OWASP Top 10 exploitation. Trained through DEPI — Egypt's elite cybersecurity initiative.
+        </p>
+        <div class="btn-group">
+          <a href="#contact" class="btn btn-primary">init_contact()</a>
+          <a href="#projects" class="btn btn-outline">view_projects()</a>
+        </div>
+        <div class="status-chips">
+          <div class="chip"><div class="dot"></div> HTB active</div>
+          <div class="chip"><div class="dot amber"></div> DEPI graduate</div>
+          <div class="chip"><div class="dot red"></div> open to work</div>
+        </div>
+      </div>
+      <div class="profile-wrap">
+        <div class="profile-frame">
+          <div class="scan-line"></div>
+          <img src="https://i.ibb.co/HfzD5jqc/scan-3322qr.png" alt="Beshoy Safwat Gendy" />
+        </div>
+        <div class="profile-corner tl"></div>
+        <div class="profile-corner tr"></div>
+        <div class="profile-corner bl"></div>
+        <div class="profile-corner br"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="container">
+    <p class="section-label">technical arsenal</p>
+    <h2 class="section-title">Skills & Tools</h2>
+    <div class="skills-grid">
+      <div class="skill-card">
+        <p class="skill-card-title">[ web pentesting ]</p>
+        <div class="skill-item"><span>SQL Injection</span><div class="skill-bar"><div class="skill-fill" style="width:85%"></div></div></div>
+        <div class="skill-item"><span>XSS / SSRF</span><div class="skill-bar"><div class="skill-fill" style="width:80%"></div></div></div>
+        <div class="skill-item"><span>IDOR / Auth Flaws</span><div class="skill-bar"><div class="skill-fill" style="width:78%"></div></div></div>
+        <div class="skill-item"><span>Path Traversal</span><div class="skill-bar"><div class="skill-fill" style="width:75%"></div></div></div>
+      </div>
+      <div class="skill-card">
+        <p class="skill-card-title">[ tools ]</p>
+        <div class="skill-item"><span>Burp Suite</span><div class="skill-bar"><div class="skill-fill" style="width:85%"></div></div></div>
+        <div class="skill-item"><span>Nmap</span><div class="skill-bar"><div class="skill-fill" style="width:80%"></div></div></div>
+        <div class="skill-item"><span>Metasploit</span><div class="skill-bar"><div class="skill-fill" style="width:72%"></div></div></div>
+        <div class="skill-item"><span>Nessus</span><div class="skill-bar"><div class="skill-fill" style="width:68%"></div></div></div>
+      </div>
+      <div class="skill-card">
+        <p class="skill-card-title">[ platforms ]</p>
+        <div class="skill-item"><span>Hack The Box</span><div class="skill-bar"><div class="skill-fill" style="width:80%"></div></div></div>
+        <div class="skill-item"><span>TryHackMe</span><div class="skill-bar"><div class="skill-fill" style="width:82%"></div></div></div>
+        <div class="skill-item"><span>PortSwigger</span><div class="skill-bar"><div class="skill-fill" style="width:78%"></div></div></div>
+        <div class="skill-item"><span>OWASP Juice Shop</span><div class="skill-bar"><div class="skill-fill" style="width:85%"></div></div></div>
+      </div>
+      <div class="skill-card">
+        <p class="skill-card-title">[ dev & networking ]</p>
+        <div class="skill-item"><span>Python</span><div class="skill-bar"><div class="skill-fill" style="width:80%"></div></div></div>
+        <div class="skill-item"><span>GNS3 / Networking</span><div class="skill-bar"><div class="skill-fill" style="width:75%"></div></div></div>
+        <div class="skill-item"><span>C++ / Java</span><div class="skill-bar"><div class="skill-fill" style="width:65%"></div></div></div>
+        <div class="skill-item"><span>SQL / Databases</span><div class="skill-bar"><div class="skill-fill" style="width:60%"></div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="container">
+    <p class="section-label">operation log</p>
+    <h2 class="section-title">Experience</h2>
+    <div class="timeline">
+      <div class="timeline-item">
+        <p class="tl-date">SUMMER 2025</p>
+        <p class="tl-role">IT Intern</p>
+        <p class="tl-org">Crédit Agricole Bank — Head Office, Cairo</p>
+        <ul class="tl-desc">
+          <li>Assisted IT dept with infrastructure monitoring & troubleshooting</li>
+          <li>Supported cybersecurity and internal systems tasks</li>
+          <li>Gained real-world enterprise IT operations experience</li>
+        </ul>
+      </div>
+      <div class="timeline-item">
+        <p class="tl-date">WINTER 2025</p>
+        <p class="tl-role">Vulnerability Analyst & Penetration Tester</p>
+        <p class="tl-org">DEPI — Digital Egypt Pioneers Initiative</p>
+        <ul class="tl-desc">
+          <li>Performed full pentest on OWASP Juice Shop (graduation project)</li>
+          <li>Practiced recon, scanning & exploitation in lab environments</li>
+          <li>Identified OWASP Top 10 vulnerabilities & wrote technical reports</li>
+          <li>Trained on HTB, TryHackMe & PortSwigger Web Security Academy</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="container">
+    <p class="section-label">payload archive</p>
+    <h2 class="section-title">Projects</h2>
+    <div class="projects-grid">
+      <div class="project-card">
+        <p class="project-num">// 001</p>
+        <p class="project-name">OWASP Juice Shop — Full Pentest</p>
+        <p class="project-desc">Complete penetration test on a deliberately vulnerable web app. Covered recon, exploitation of SQLi, XSS, IDOR, SSRF, and broken auth. Documented with remediation report.</p>
+        <div class="tags">
+          <span class="tag">Burp Suite</span>
+          <span class="tag">OWASP Top 10</span>
+          <span class="tag">DEPI</span>
+        </div>
+      </div>
+      <div class="project-card">
+        <p class="project-num">// 002</p>
+        <p class="project-name">Network Inventory Collector</p>
+        <p class="project-desc">Designed and implemented a network inventory tool using GNS3. Collected and visualized network data with integrated routing, switching, and automation.</p>
+        <div class="tags">
+          <span class="tag">GNS3</span>
+          <span class="tag">Python</span>
+          <span class="tag">Networking</span>
+        </div>
+      </div>
+      <div class="project-card">
+        <p class="project-num">// 003</p>
+        <p class="project-name">Encrypted Password Manager</p>
+        <p class="project-desc">Secure password manager with encrypted local storage. Built with Python and a full GUI — applying security-first design principles to credential management.</p>
+        <div class="tags">
+          <span class="tag">Python</span>
+          <span class="tag">Encryption</span>
+          <span class="tag">GUI</span>
+        </div>
+      </div>
+      <div class="project-card">
+        <p class="project-num">// 004</p>
+        <p class="project-name">Image Editor App</p>
+        <p class="project-desc">Full-featured image editor with cropping, resizing, and filters. Built using Python imaging and GUI libraries with a clean user interface.</p>
+        <div class="tags">
+          <span class="tag">Python</span>
+          <span class="tag">Pillow</span>
+          <span class="tag">GUI</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <p class="section-label">establish connection</p>
+    <h2 class="section-title">Contact</h2>
+    <div class="contact-grid">
+      <div class="contact-info">
+        <a href="mailto:beshoysafwat38@gmail.com" class="contact-item">
+          <div class="contact-icon">@</div>
+          beshoysafwat38@gmail.com
+        </a>
+        <a href="tel:+201227566680" class="contact-item">
+          <div class="contact-icon">#</div>
+          +20 122 756 6680
+        </a>
+        <a href="https://www.linkedin.com/in/beshoy-safwat-gendy-abdo-a797b32b9/" class="contact-item" target="_blank">
+          <div class="contact-icon">in</div>
+          Beshoy Safwat Gendy Abdo
+        </a>
+        <div class="contact-item">
+          <div class="contact-icon">loc</div>
+          6th of October City, Egypt
+        </div>
+      </div>
+      <div class="terminal-box">
+        <p class="t-line"><span class="cmd">$ </span>whoami</p>
+        <p class="t-line"><span class="out">beshoy_safwat_gendy</span></p>
+        <br>
+        <p class="t-line"><span class="cmd">$ </span>cat status.txt</p>
+        <p class="t-line"><span class="out">open_to_work: true</span></p>
+        <p class="t-line"><span class="out">track: ethical_hacking</span></p>
+        <p class="t-line"><span class="out">location: Cairo_EG</span></p>
+        <br>
+        <p class="t-line"><span class="cmd">$ </span>cat education.txt</p>
+        <p class="t-line"><span class="out">OCT6_Univ — CS & IS</span></p>
+        <p class="t-line"><span class="out">network_tech dept 2022-2026</span></p>
+        <br>
+        <p><span class="cmd">$ </span><span class="blink">█</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>© 2026 <span>Beshoy Safwat Gendy</span> — All systems operational.</p>
+  </div>
+</footer>
+
+</body>
+</html>
